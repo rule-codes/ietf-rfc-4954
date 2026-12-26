@@ -21,5 +21,5 @@ extension IETF.RFC.`4954` {
         return line.map(Byte.init(bitPattern:))
     }
 
-    @frozen public enum Line {}
+    public enum Line {}
 }
