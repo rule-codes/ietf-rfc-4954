@@ -14,6 +14,22 @@ struct `IETF.RFC.4954.Status Tests` {
     }
 
     @Test
+    func `each reply is written with its code, its enhanced status and its text`() {
+        let replies = [
+            "235 2.7.0 Authentication succeeded\r\n",
+            "432 4.7.12 A password transition is needed\r\n",
+            "454 4.7.0 Temporary authentication failure\r\n",
+            "500 5.5.6 Authentication exchange line is too long\r\n",
+            "530 5.7.0 Authentication required\r\n",
+            "534 5.7.9 Authentication mechanism is too weak\r\n",
+            "535 5.7.8 Authentication credentials invalid\r\n",
+            "538 5.7.11 Encryption required for requested authentication mechanism\r\n",
+        ]
+
+        #expect(IETF.RFC.`4954`.Status.allCases.map { Wire.text([Byte]($0)) } == replies)
+    }
+
+    @Test
     func `the success reply is that of the examples`() throws {
         #expect(Wire.text([Byte](IETF.RFC.`4954`.Status.succeeded)) == "235 2.7.0 Authentication succeeded\r\n")
         #expect(try IETF.RFC.`4954`.Status(Wire.reply("235 2.7.0 Authentication successful\r\n")) == .succeeded)
@@ -33,6 +49,15 @@ struct `IETF.RFC.4954.Status Tests` {
 
         #expect(mechanisms.map(\.name) == ["GSSAPI", "DIGEST-MD5", "PLAIN"])
         #expect(try IETF.RFC.`4954`.Mechanism.line(offering: mechanisms).description == "AUTH GSSAPI DIGEST-MD5 PLAIN")
+    }
+
+    @Test
+    func `an offered word that is no mechanism name is passed over`() throws {
+        let offer = try #require(
+            IETF.RFC.`5321`.Extension.Offer(Wire.reply("250-a.example Hello\r\n250 AUTH PLAIN A.B SCRAM_X\r\n"))
+        )
+
+        #expect(IETF.RFC.`4954`.Mechanism.offered(by: offer)?.map(\.name) == ["PLAIN", "SCRAM_X"])
     }
 
     @Test

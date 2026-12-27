@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 4954/IETF.RFC.4954.Submitter.swift IETF.RFC.`4954`.Submitter.parameter unrun",
+    "digest": "04caef990679b7cc",
+    "claim": "unreachable",
+    "reason": "The word is always the constant Submitter.keyword, \"AUTH\": four letters, which every keyword may hold. Keyword.init throws by its signature, so the compiler asks for the catch. Reading the whole parameter from the text AUTH=value needs no catch, but it was measured about 9 times slower with two allocations more a call.",
+    "writer": 9948
+  }
+]

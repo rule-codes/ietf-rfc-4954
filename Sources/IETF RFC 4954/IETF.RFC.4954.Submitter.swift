@@ -1,5 +1,6 @@
 import ASCII
 import Byte
+import IETF_RFC_4648
 public import IETF_RFC_5321
 
 extension IETF.RFC.`4954` {
@@ -53,7 +54,6 @@ extension IETF.RFC.`4954`.Submitter {
     }
 
     private static func xtext(_ text: String) -> String {
-        let digits = Array("0123456789ABCDEF".utf8)
         var result: [UInt8] = []
         result.reserveCapacity(text.utf8.count)
         for byte in text.utf8 {
@@ -61,7 +61,8 @@ extension IETF.RFC.`4954`.Submitter {
                 result.append(byte)
                 continue
             }
-            result += [ASCII.Code.plusSign.underlying, digits[Int(byte >> 4)], digits[Int(byte & 0x0F)]]
+            result.append(ASCII.Code.plusSign.underlying)
+            result += String.hex(byte).utf8
         }
         return String(decoding: result, as: UTF8.self)
     }
@@ -72,7 +73,6 @@ extension IETF.RFC.`4954`.Submitter {
         var rest = xtext.utf8.makeIterator()
         while let byte = rest.next() {
             guard byte == ASCII.Code.plusSign.underlying else {
-                guard isPlain(byte) else { return nil }
                 result.append(Byte(bitPattern: byte))
                 continue
             }
@@ -83,6 +83,6 @@ extension IETF.RFC.`4954`.Submitter {
     }
 
     private static func nibble(_ byte: UInt8) -> UInt8? {
-        Character(Unicode.Scalar(byte)).hexDigitValue.map(UInt8.init(truncatingIfNeeded:))
+        Character(Unicode.Scalar(byte)).hexDigitValue.flatMap(UInt8.init(exactly:))
     }
 }

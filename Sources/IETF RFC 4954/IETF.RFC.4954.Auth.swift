@@ -35,25 +35,25 @@ extension IETF.RFC.`4954`.Auth {
             text.removeLast()
         }
 
-        let words = text.split(separator: ASCII.Code.space.byte, omittingEmptySubsequences: false)
-        guard let verb = words.first, String(decoding: verb, as: UTF8.self).uppercased() == Self.verb else {
+        var words = text.split(separator: ASCII.Code.space.byte, omittingEmptySubsequences: false).makeIterator()
+        guard let verb = words.next(), String(decoding: verb, as: UTF8.self).uppercased() == Self.verb else {
             throw .unrecognized
         }
-        guard words.count >= 2 else { throw .missingMechanism }
-        guard words.count <= 3 else { throw .unexpectedArgument }
+        guard let name = words.next() else { throw .missingMechanism }
+        let argument = words.next()
+        guard words.next() == nil else { throw .unexpectedArgument }
 
         let mechanism: IETF.RFC.`4954`.Mechanism
         do throws(IETF.RFC.`4954`.Mechanism.Error) {
-            mechanism = try .init(String(decoding: words[words.startIndex + 1], as: UTF8.self))
+            mechanism = try .init(String(decoding: name, as: UTF8.self))
         } catch {
             throw .mechanism(error)
         }
 
-        guard words.count == 3 else {
+        guard let word = argument else {
             self.init(mechanism)
             return
         }
-        let word = words[words.startIndex + 2]
         if word.elementsEqual([ASCII.Code.equalsSign.byte]) {
             self.init(mechanism, initial: .init([]))
             return

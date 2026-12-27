@@ -40,6 +40,21 @@ struct `IETF.RFC.4954.Auth Tests` {
         #expect(auth.initial == nil)
     }
 
+    @Test(arguments: [" ", "\t", " \t "])
+    func `white space at the end of the line is no argument`(end: String) throws {
+        #expect(try IETF.RFC.`4954`.Auth(ascii: Wire.bytes("AUTH PLAIN\(end)\r\n")) == .init(.plain))
+    }
+
+    @Test
+    func `two spaces in a row are refused`() {
+        #expect(throws: IETF.RFC.`4954`.Auth.Error.mechanism(.empty)) {
+            try IETF.RFC.`4954`.Auth(ascii: Wire.bytes("AUTH  PLAIN\r\n"))
+        }
+        #expect(throws: IETF.RFC.`4954`.Auth.Error.unexpectedArgument) {
+            try IETF.RFC.`4954`.Auth(ascii: Wire.bytes("AUTH PLAIN  AAAA\r\n"))
+        }
+    }
+
     @Test(arguments: ["=AAA", "AAA=BBB", "AAA", "AA!A", "==", "AAAA=", "****"])
     func `an initial response that is not base64 is refused`(word: String) {
         #expect(throws: IETF.RFC.`4954`.Auth.Error.line(.encoding)) {

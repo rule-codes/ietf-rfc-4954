@@ -37,6 +37,27 @@ struct `IETF.RFC.4954.Submitter Tests` {
         #expect(try IETF.RFC.`4954`.Submitter.unknown.parameter().description == "AUTH=<>")
     }
 
+    @Test
+    func `a plus sign and an equals sign are written as two upper case hexadecimal digits`() throws {
+        let submitter = try IETF.RFC.`4954`.Submitter.mailbox(.init("a+b=c/z@example.com"))
+
+        #expect(try submitter.parameter().description == "AUTH=a+2Bb+3Dc/z@example.com")
+        #expect(try IETF.RFC.`4954`.Submitter(submitter.parameter()) == submitter)
+    }
+
+    @Test
+    func `each refusal of a parameter names its reason`() throws {
+        let size = try IETF.RFC.`5321`.Parameter(.init("SIZE"), value: "100")
+        let bare = try IETF.RFC.`5321`.Parameter(.init("AUTH"))
+        let cut = try IETF.RFC.`5321`.Parameter(.init("AUTH"), value: "e+3")
+        let local = try IETF.RFC.`5321`.Parameter(.init("AUTH"), value: "tim")
+
+        #expect(throws: IETF.RFC.`4954`.Submitter.Error.keyword(size.keyword)) { try IETF.RFC.`4954`.Submitter(size) }
+        #expect(throws: IETF.RFC.`4954`.Submitter.Error.encoding) { try IETF.RFC.`4954`.Submitter(bare) }
+        #expect(throws: IETF.RFC.`4954`.Submitter.Error.encoding) { try IETF.RFC.`4954`.Submitter(cut) }
+        #expect(throws: IETF.RFC.`4954`.Submitter.Error.mailbox(.missingAtSign)) { try IETF.RFC.`4954`.Submitter(local) }
+    }
+
     @Test(arguments: ["e+3", "e+ZZ@example.com", "a+40"])
     func `a value that is no xtext is refused`(value: String) throws {
         let parameter = try IETF.RFC.`5321`.Parameter(ascii: Wire.bytes("AUTH=\(value)"))
