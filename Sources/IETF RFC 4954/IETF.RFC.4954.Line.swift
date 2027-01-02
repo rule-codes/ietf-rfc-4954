@@ -10,7 +10,7 @@ extension IETF.RFC.`4954` {
         limit: IETF.RFC.`5321`.Limit
     ) throws(Line.Error) -> ArraySlice<Byte> {
         let line = [Byte](bytes)
-        guard limit.allows(Cardinal(UInt(line.count))) else { throw .tooLong(line.count) }
+        guard limit.allows(Cardinal(counting: line)) else { throw .tooLong(line.count) }
         guard line.suffix(2) == [ASCII.Code.cr.byte, ASCII.Code.lf.byte] else { throw .unterminated }
         return line.dropLast(2)
     }

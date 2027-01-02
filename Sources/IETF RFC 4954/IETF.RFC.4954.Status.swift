@@ -76,6 +76,6 @@ extension IETF.RFC.`4954`.Status {
 extension [Byte] {
 
     public init(_ status: IETF.RFC.`4954`.Status) {
-        self = "\(status.code) \(status.enhanced) \(status.explanation)\r\n".utf8.map(Byte.init(bitPattern:))
+        self = [Byte](utf8: "\(status.code) \(status.enhanced) \(status.explanation)\r\n")
     }
 }

@@ -5,11 +5,11 @@ import Testing
 enum Wire {
 
     static func bytes(_ text: String) -> [Byte] {
-        text.utf8.map(Byte.init(bitPattern:))
+        [Byte](utf8: text)
     }
 
     static func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 
     static func reply(_ lines: String) throws -> IETF.RFC.`5321`.Reply {
